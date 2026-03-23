@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eagle Hills — Quality & Mystery Shopper Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a2540;--navy2:#12345a;--gold:#b8973a;--gold2:#d4ab46;
+  --blue:#1a4a7a;--sky:#e8f2fc;--white:#fff;
+  --bg:#f3f5f8;--surface:#fff;--border:#dde4ec;--border2:#c8d4e0;
+  --text:#1a2d42;--muted:#6b7f94;--hint:#9fb0c0;
+  --green:#1b7a4a;--green-bg:#e6f5ed;--green-bd:#a0d9b8;
+  --red:#c0392b;--red-bg:#fdecea;--red-bd:#f5b3ae;
+  --amber:#8a4f0a;--amber-bg:#fef3e2;--amber-bd:#f0c070;
+  --r:10px;--r2:7px;--r3:5px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--navy);height:52px;display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;border-bottom:2.5px solid var(--gold)}
+.topbar-logo{height:24px;filter:brightness(10) saturate(0)}
+.topbar-sep{width:1px;height:28px;background:rgba(255,255,255,.18)}
+.topbar-name{color:rgba(255,255,255,.6);font-size:12px;letter-spacing:.4px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.topbar-user{display:flex;align-items:center;gap:8px}
+.topbar-av{width:30px;height:30px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.topbar-uinfo{display:flex;flex-direction:column}
+.topbar-un{font-size:12px;color:#fff;font-weight:500;line-height:1.2}
+.topbar-ur{font-size:10px;color:var(--gold);line-height:1.2}
+.topbar-notif{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.7);font-size:14px;position:relative}
+.notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid var(--navy)}
+
+/* ── ROLE SWITCHER ── */
+.role-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:0;flex-shrink:0;overflow-x:auto}
+.role-tab{padding:12px 18px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .15s;font-weight:400;display:flex;align-items:center;gap:7px}
+.role-tab:hover{color:var(--navy)}
+.role-tab.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:600}
+.role-tab .rt-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.rt-owner{background:#e6f2fb;color:#0C447C}
+.rt-auditor{background:#fef3e2;color:#854F0B}
+.rt-dhead{background:#e8f5ed;color:#1a7a4a}
+.rt-dstaff{background:#f3e8fb;color:#6a3a9a}
+
+/* ── LAYOUT ── */
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:210px;background:var(--navy);flex-shrink:0;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-section{padding:8px 0}
+.sidebar-label{font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1.2px;text-transform:uppercase;padding:8px 16px 4px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;color:rgba(255,255,255,.6);font-size:13px;cursor:pointer;transition:all .15s;border-left:3px solid transparent;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.on{background:rgba(184,151,58,.18);color:var(--gold);border-left-color:var(--gold)}
+.nav-ic{width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:.8;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;line-height:1.6}
+
+/* ── MAIN CONTENT ── */
+.main{flex:1;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column}
+.screen{display:none;padding:22px;flex:1}
+.screen.on{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px}
+.ph-left .ph-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--navy);font-weight:400;line-height:1.2}
+.ph-left .ph-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.ph-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r2);border:none;cursor:pointer;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn-navy{background:var(--navy);color:#fff}.btn-navy:hover{background:var(--navy2)}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--border)}.btn-outline:hover{background:var(--bg)}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#155e38}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#a02020}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border)}.btn-ghost:hover{color:var(--navy);border-color:var(--navy2)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-xs{padding:3px 9px;font-size:11px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap}
+.bg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.br{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.ba{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+.bb{background:var(--sky);color:#0C447C;border:1px solid #b5d4f4}
+.bn{background:#edf0f5;color:var(--navy);border:1px solid #c8d4e0}
+.bgr{background:#f1f3f5;color:#5a6b7a;border:1px solid #dde4ec}
+.bpurp{background:#f0e8fb;color:#6a3a9a;border:1px solid #c8a8e8}
+
+/* ── PRIORITY TAGS ── */
+.p1{background:var(--red-bg);color:var(--red);border:1.5px solid var(--red-bd);font-weight:600;padding:4px 10px;border-radius:6px;font-size:12px;display:inline-block}
+.p2{background:var(--amber-bg);color:var(--amber);border:1.5px solid var(--amber-bd);font-weight:600;padding:4px 10px;border-radius:6px;font-size:12px;display:inline-block}
+.p3{background:var(--sky);color:#0C447C;border:1.5px solid #b5d4f4;font-weight:600;padding:4px 10px;border-radius:6px;font-size:12px;display:inline-block}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:18px;margin-bottom:16px}
+.card-hd{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-hd-title{font-size:14px;font-weight:600;color:var(--navy)}
+
+/* ── KPI GRID ── */
+.kgrid{display:grid;gap:12px;margin-bottom:20px}
+.kgrid-4{grid-template-columns:repeat(4,1fr)}
+.kgrid-3{grid-template-columns:repeat(3,1fr)}
+.kcard{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);padding:16px}
+.kval{font-size:28px;font-weight:600;color:var(--navy);font-family:'DM Serif Display',serif;line-height:1}
+.klbl{font-size:12px;color:var(--muted);margin-top:4px}
+.kchange{font-size:11px;margin-top:5px}
+.ku{color:var(--green)}.kd{color:var(--red)}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+
+/* ── NOTICE BOXES ── */
+.notice{border-radius:var(--r2);padding:11px 14px;font-size:13px;margin-bottom:14px;border:1px solid;display:flex;align-items:flex-start;gap:8px}
+.notice-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.n-blue{background:var(--sky);color:#0C447C;border-color:#b5d4f4}
+.n-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.n-red{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.n-green{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+
+/* ── ROW ITEMS ── */
+.row-item{display:flex;align-items:center;gap:12px;padding:11px 13px;background:var(--bg);border-radius:var(--r2);border:1px solid var(--border);margin-bottom:8px;transition:background .12s}
+.row-item:last-child{margin-bottom:0}
+.row-item:hover{background:#edf1f6}
+.ri-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ri-main{flex:1;min-width:0}
+.ri-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ri-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.ri-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+
+/* ── SCORE BARS ── */
+.bar-wrap{background:#e4eaf0;border-radius:4px;height:7px;overflow:hidden;flex:1}
+.bar{height:100%;border-radius:4px;transition:width .4s}
+.bh{background:var(--green)}.bm{background:#d4840a}.bl{background:var(--red)}
+
+/* ── SLA BARS ── */
+.sla-track{height:4px;border-radius:2px;background:#e4eaf0;margin-top:4px;overflow:hidden}
+.sla-fill{height:100%;border-radius:2px}
+.sla-ok{background:var(--green)}.sla-warn{background:#d4840a}.sla-over{background:var(--red)}
+
+/* ── FORM ELEMENTS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.form-full{margin-bottom:14px}
+.fl{font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;display:block}
+.fi{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-size:13px;color:var(--text);background:#fff;outline:none;font-family:'DM Sans',sans-serif;transition:border .15s}
+.fi:focus{border-color:var(--navy)}
+.fsel{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-size:13px;color:var(--text);background:#fff;font-family:'DM Sans',sans-serif}
+.ftarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--r2);font-size:13px;color:var(--text);background:#fff;outline:none;resize:none;font-family:'DM Sans',sans-serif;transition:border .15s}
+.ftarea:focus{border-color:var(--navy)}
+
+/* ── LIKERT ── */
+.likert-row{display:flex;gap:6px;margin-top:8px}
+.lk{width:40px;height:40px;border-radius:8px;border:1.5px solid var(--border);background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .12s;user-select:none}
+.lk:hover{border-color:var(--navy);color:var(--navy)}
+.lk.s1{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.lk.s2{background:var(--amber-bg);border-color:#d4840a;color:#8a4f0a}
+.lk.s4{background:var(--sky);border-color:#1a4a7a;color:#1a4a7a}
+.lk.s5{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.lk.sna{background:#f1f3f5;border-color:#9fb0c0;color:#5a6b7a}
+.likert-note{font-size:11px;color:var(--hint);align-self:center;margin-left:6px}
+
+/* ── TIMELINE ── */
+.tl{padding-left:22px;position:relative}
+.tl::before{content:'';position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding-bottom:14px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-18px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;outline:2px solid var(--blue);background:var(--blue)}
+.tl-done .tl-dot{background:var(--green);outline-color:var(--green)}
+.tl-warn .tl-dot{background:var(--red);outline-color:var(--red)}
+.tl-pend .tl-dot{background:#d4840a;outline-color:#d4840a}
+.tl-time{font-size:10px;color:var(--muted);margin-bottom:2px}
+.tl-text{font-size:13px;color:var(--text)}
+
+/* ── EVIDENCE GRID ── */
+.ev-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.ev-thumb{aspect-ratio:1;background:var(--sky);border-radius:8px;border:1.5px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:11px;color:#0C447C;gap:4px;transition:background .12s}
+.ev-thumb:hover{background:#d0e5f8}
+.ev-thumb .ev-ic{font-size:22px}
+.ev-thumb.dashed{border-style:dashed;background:#f8fafc}
+
+/* ── CHECKLIST ITEM ── */
+.ci{background:var(--bg);border-radius:var(--r2);border:1px solid var(--border);padding:13px;margin-bottom:10px;transition:border .15s}
+.ci.active{border:2px solid var(--navy);background:#fff}
+.ci-hd{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.ci-num{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ci-lbl{font-size:13px;font-weight:500;flex:1}
+.ci-dept{font-size:11px;color:var(--muted);margin-bottom:6px;margin-left:36px}
+
+/* ── MAP ── */
+.map-box{background:#d8eaf7;border-radius:var(--r);height:148px;position:relative;overflow:hidden;border:1px solid #b5d4f4;margin-bottom:16px}
+.map-grid-lines{position:absolute;inset:0;background-image:linear-gradient(rgba(26,74,122,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(26,74,122,.08) 1px,transparent 1px);background-size:24px 24px}
+.map-pin{position:absolute;font-size:20px;cursor:pointer;transform:translate(-50%,-50%);transition:transform .15s}
+.map-pin:hover{transform:translate(-50%,-50%) scale(1.3)}
+.map-lbl{position:absolute;bottom:8px;left:8px;background:var(--navy);color:#fff;font-size:10px;padding:3px 9px;border-radius:4px}
+
+/* ── STEP FLOW ── */
+.step-flow{display:flex;align-items:center;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+.step-node{padding:5px 12px;border-radius:14px;font-size:11px;font-weight:500;white-space:nowrap}
+.s-done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+.s-active{background:var(--navy);color:#fff}
+.s-todo{background:#f1f3f5;color:var(--muted);border:1px solid var(--border)}
+.s-arrow{color:var(--hint);font-size:12px}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:600px}
+.tbl th{background:#f8fafc;text-align:left;padding:9px 12px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid #f0f4f8;vertical-align:middle}
+.tbl tr:hover td{background:#f8fafc}
+
+/* ── TABS ── */
+.tab-bar{display:flex;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 16px;font-size:13px;cursor:pointer;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--gold);font-weight:600}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:var(--r2);padding:11px 20px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.25);display:none;max-width:400px;text-align:center;border-left:4px solid var(--gold)}
+.toast.on{display:block;animation:slideUp .25s ease}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── DIVIDER ── */
+.div{height:1px;background:var(--border);margin:14px 0}
+
+/* ── BACK BUTTON ROW ── */
+.back-row{margin-bottom:18px}
+
+/* ── AUDIT PROGRESS BAR ── */
+.audit-progress{background:var(--navy);border-radius:var(--r);padding:14px 18px;color:#fff;margin-bottom:16px;display:flex;align-items:center;gap:18px}
+.ap-text{flex:1}
+.ap-label{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:6px}
+.ap-track{background:rgba(255,255,255,.15);border-radius:4px;height:8px;overflow:hidden}
+.ap-fill{height:100%;background:var(--gold);border-radius:4px}
+.ap-hint{font-size:11px;color:rgba(255,255,255,.5);margin-top:5px}
+.ap-num{text-align:center;flex-shrink:0}
+.ap-big{font-family:'DM Serif Display',serif;font-size:30px;color:var(--gold)}
+.ap-small{font-size:10px;color:rgba(255,255,255,.5)}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:12px;margin-top:20px}
+.sec-title:first-child{margin-top:0}
+
+/* ── SCORE DISPLAY ── */
+.score-big{text-align:center;padding:14px;background:var(--bg);border-radius:var(--r2)}
+.score-val{font-family:'DM Serif Display',serif;font-size:32px;line-height:1;color:var(--navy)}
+.score-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* ── ACTION BAR ── */
+.action-bar{display:flex;gap:10px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap}
+
+/* ── CHIP ── */
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:500;background:#edf0f5;color:var(--navy);margin:2px}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <img src="https://eaglehills.com/wp-content/uploads/2024/04/20251127-Eagle-Hills-Logo-Header-Logo.png.webp" class="topbar-logo" alt="EH" onerror="this.style.display='none'">
+  <div class="topbar-sep"></div>
+  <span class="topbar-name">Quality &amp; Mystery Shopper Portal</span>
+  <div class="topbar-right">
+    <div class="topbar-notif" onclick="toast('No new notifications')">&#128276;<div class="notif-dot"></div></div>
+    <div class="topbar-user">
+      <div class="topbar-av" id="t-av">AK</div>
+      <div class="topbar-uinfo">
+        <div class="topbar-un" id="t-name">Ahmed Al Kaabi</div>
+        <div class="topbar-ur" id="t-role">MS Process Owner</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLE SWITCHER -->
+<div class="role-bar">
+  <span style="font-size:12px;color:var(--muted);padding:12px 14px 12px 0;white-space:nowrap">Sign in as:</span>
+  <div class="role-tab on" id="rtab-owner" onclick="switchRole('owner')"><div class="rt-icon rt-owner">AK</div>MS Process Owner</div>
+  <div class="role-tab" id="rtab-auditor" onclick="switchRole('auditor')"><div class="rt-icon rt-auditor">FA</div>Mystery Shopper</div>
+  <div class="role-tab" id="rtab-dhead" onclick="switchRole('dhead')"><div class="rt-icon rt-dhead">SH</div>Department Head</div>
+  <div class="role-tab" id="rtab-dstaff" onclick="switchRole('dstaff')"><div class="rt-icon rt-dstaff">MR</div>Department Staff</div>
+</div>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div id="sidebar-content"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main" id="main-content"></div>
+
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+var currentRole='owner';
+var currentScreen='';
+
+var roles={
+  owner:{
+    av:'AK',name:'Ahmed Al Kaabi',role:'MS Process Owner',
+    nav:[
+      {label:'Main',items:[
+        {id:'o-dashboard',icon:'▦',text:'Dashboard'},
+        {id:'o-assign',icon:'＋',text:'Assign Audit'},
+      ]},
+      {label:'Review',items:[
+        {id:'o-review',icon:'🔍',text:'Review Reports',badge:2},
+        {id:'o-priority',icon:'↕',text:'Priority Requests',badge:1},
+        {id:'o-extensions',icon:'📅',text:'Extension Requests',badge:1},
+      ]},
+      {label:'Oversight',items:[
+        {id:'o-tasks',icon:'⚡',text:'All Tasks',badge:5},
+        {id:'o-followup',icon:'↩',text:'Follow-Up Audits'},
+        {id:'o-notifications',icon:'📲',text:'Notifications'},
+      ]},
+      {label:'Reports',items:[
+        {id:'o-analytics',icon:'📊',text:'Analytics'},
+        {id:'o-leadership',icon:'🏆',text:'Leadership View'},
+      ]},
+      {label:'Admin',items:[
+        {id:'o-settings',icon:'⚙',text:'Settings'},
+        {id:'o-routing',icon:'↗',text:'Routing Matrix'},
+        {id:'o-checklist-builder',icon:'✓',text:'Checklist Builder'},
+      ]}
+    ]
+  },
+  auditor:{
+    av:'FA',name:'Fatima Al Mansoori',role:'Mystery Shopper',
+    nav:[
+      {label:'My Work',items:[
+        {id:'a-home',icon:'▦',text:'My Assignments'},
+        {id:'a-field',icon:'▶',text:'Current Audit'},
+        {id:'a-evidence',icon:'📷',text:'Evidence Vault'},
+        {id:'a-observations',icon:'📋',text:'My Observations'},
+      ]}
+    ]
+  },
+  dhead:{
+    av:'SH',name:'Sara Al Hashemi',role:'Engineering HOD',
+    nav:[
+      {label:'My Department',items:[
+        {id:'d-home',icon:'▦',text:'Dashboard'},
+        {id:'d-tasks',icon:'⚡',text:'Task Inbox',badge:3},
+        {id:'d-approve',icon:'✓',text:'Approve Submissions',badge:2},
+        {id:'d-team',icon:'👥',text:'My Team'},
+        {id:'d-preventive',icon:'🛡',text:'Preventive Actions'},
+        {id:'d-requests',icon:'📨',text:'Send Requests'},
+      ]}
+    ]
+  },
+  dstaff:{
+    av:'MR',name:'Mohammed Al Rashdi',role:'Engineering Staff',
+    nav:[
+      {label:'My Tasks',items:[
+        {id:'s-home',icon:'▦',text:'My Tasks'},
+        {id:'s-submit',icon:'↑',text:'Submit Work'},
+      ]}
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────
+// SCREEN CONTENT DEFINITIONS
+// ─────────────────────────────────────────────
+var screens={};
+
+// ── OWNER DASHBOARD ──
+screens['o-dashboard']=function(){return `
+<div class="ph">
+  <div class="ph-left"><div class="ph-title">Good morning, Ahmed</div><div class="ph-sub">Eagle Hills Quality Portal · March 2026 · Abu Dhabi BU</div></div>
+  <div class="ph-right">
+    <select class="fsel" style="width:180px"><option>All Properties</option><option>Ramhan Island</option><option>Maryam Island</option><option>Fujairah Beach Residence</option><option>Bvlgari Mansions</option></select>
+    <button class="btn btn-gold btn-sm" onclick="toast('Operations pack exporting...')">⬇ Export Pack</button>
+  </div>
+</div>
+<div class="kgrid kgrid-4">
+  <div class="kcard"><div class="kval">12</div><div class="klbl">Audits in progress</div><div class="kchange ku">↑ 3 due this week</div></div>
+  <div class="kcard"><div class="kval">78%</div><div class="klbl">Avg property score</div><div class="kchange ku">↑ 2.1% vs last month</div></div>
+  <div class="kcard"><div class="kval" style="color:var(--red)">2</div><div class="klbl">Reports awaiting your review</div><div class="kchange kd">Act today</div></div>
+  <div class="kcard"><div class="kval" style="color:var(--red)">5</div><div class="klbl">Overdue tasks</div><div class="kchange kd">2 are P1 — urgent</div></div>
+</div>
+<div class="g2">
+  <div>
+    <div class="sec-title">Needs your attention now</div>
+    <div class="row-item" style="border-left:3px solid var(--red);cursor:pointer" onclick="go('o-review')">
+      <div class="ri-icon" style="background:var(--red-bg);font-size:16px">🔍</div>
+      <div class="ri-main"><div class="ri-title">Review audit — Fujairah Beach Residence</div><div class="ri-sub">Submitted by Sara Al Hashemi · 2h ago · 4 observations · Score: 74%</div></div>
+      <div class="ri-actions"><button class="btn btn-navy btn-sm" onclick="event.stopPropagation();go('o-review')">Review</button></div>
+    </div>
+    <div class="row-item" style="cursor:pointer" onclick="go('o-priority')">
+      <div class="ri-icon" style="background:var(--amber-bg);font-size:16px">↕</div>
+      <div class="ri-main"><div class="ri-title">Priority change P2→P1 — Signage task, Ramhan Island</div><div class="ri-sub">Requested by Reem Al Mansoori (Signage HOD)</div></div>
+      <div class="ri-actions"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();go('o-priority')">Decide</button></div>
+    </div>
+    <div class="row-item" style="cursor:pointer" onclick="go('o-extensions')">
+      <div class="ri-icon" style="background:var(--sky);font-size:16px">📅</div>
+      <div class="ri-main"><div class="ri-title">Project list request — HVAC Overhaul, Bvlgari Mansions</div><div class="ri-sub">Engineering HOD requesting 15-day project window</div></div>
+      <div class="ri-actions"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();go('o-extensions')">Review</button></div>
+    </div>
+    <div class="row-item">
+      <div class="ri-icon" style="background:var(--red-bg);font-size:16px">⚠</div>
+      <div class="ri-main"><div class="ri-title">RFI response overdue — Maryam Island lobby</div><div class="ri-sub">MS Agent has not responded · 4h past SLA · Auto-escalated</div></div>
+      <div class="ri-actions"><span class="badge br">Escalated</span></div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn btn-navy" style="width:100%" onclick="go('o-assign')">+ Assign a new audit</button>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Property scores — March 2026</div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:16px">
+      ${[['Ramhan Island, Abu Dhabi',88,'bh'],['Maryam Island, Sharjah',82,'bh'],['Fujairah Beach Residence',75,'bm'],['Bvlgari Mansions, Abu Dhabi',71,'bm'],['Address Fujairah Homes',65,'bl']].map(([n,v,c])=>`
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:12px;min-width:160px;color:var(--text)">${n}</div>
+        <div class="bar-wrap"><div class="bar ${c}" style="width:${v}%"></div></div>
+        <div style="font-size:13px;font-weight:600;min-width:36px;color:var(--navy)">${v}%</div>
+      </div>`).join('')}
+    </div>
+    <div class="sec-title">Department SLA compliance</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${[['Housekeeping',91,'bh'],['Security',82,'bh'],['Engineering',74,'bm'],['Landscaping',68,'bm'],['Signage',55,'bl']].map(([n,v,c])=>`
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:12px;min-width:110px;color:var(--text)">${n}</div>
+        <div class="bar-wrap"><div class="bar ${c}" style="width:${v}%"></div></div>
+        <div style="font-size:12px;font-weight:600;min-width:36px;color:var(--navy)">${v}%</div>
+      </div>`).join('')}
+    </div>
+  </div>
+</div>`;};
+
+// ── OWNER: ASSIGN AUDIT ──
+screens['o-assign']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Assign a new audit</div><div class="ph-sub">Fill in the details — the mystery shopper will be notified by email and WhatsApp</div></div></div>
+<div class="card">
+  <div class="form-row">
+    <div><label class="fl">Which property?</label><select class="fsel"><option>Ramhan Island, Abu Dhabi</option><option>Maryam Island, Sharjah</option><option>Fujairah Beach Residence</option><option>Bvlgari Mansions, Abu Dhabi</option><option>Address Fujairah Homes</option></select></div>
+    <div><label class="fl">Checklist (auto-selected by property type)</label><select class="fsel"><option>Full Property Audit</option><option>Housekeeping Inspection</option><option>Safety &amp; Security Check</option><option>VIP Property Audit</option></select></div>
+  </div>
+  <div class="form-row">
+    <div><label class="fl">Type of audit</label><select class="fsel"><option>Regular audit</option><option>Follow-up audit (scoped to prior observations)</option></select></div>
+    <div><label class="fl">Assign to (Mystery Shopper)</label><select class="fsel"><option>Fatima Al Mansoori</option><option>Khalid Al Rashidi</option><option>Ahmed Al Dhaheri</option><option>Noura Al Qubaisi</option></select></div>
+  </div>
+  <div class="form-row">
+    <div><label class="fl">Due date</label><input type="date" class="fi" value="2026-03-25"></div>
+    <div><label class="fl">Notification channels</label><select class="fsel"><option>Email + WhatsApp (recommended)</option><option>Email only</option><option>WhatsApp only</option></select></div>
+  </div>
+  <div class="form-full"><label class="fl">Special instructions for the auditor (optional)</label><textarea class="ftarea" rows="2" placeholder="Any notes or focus areas for this audit..."></textarea></div>
+  <div class="notice n-blue"><span class="notice-icon">ℹ</span>System checks for an existing open audit on this property before creating. Duplicate audits within the governed window are blocked automatically.</div>
+  <div class="action-bar">
+    <button class="btn btn-navy" onclick="toast('Audit assigned! Fatima Al Mansoori notified by email and WhatsApp.')">Assign &amp; send notification</button>
+    <button class="btn btn-outline" onclick="go('o-dashboard')">Cancel</button>
+  </div>
+</div>`;};
+
+// ── OWNER: REVIEW REPORT ──
+screens['o-review']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Review audit report</div><div class="ph-sub">Fujairah Beach Residence — Safety &amp; Security Audit · Submitted 18 Mar 2026 · Sara Al Hashemi</div></div></div>
+<div class="notice n-amber"><span class="notice-icon">⚠</span>3 observations are below the passing threshold. If you accept, tasks will be auto-created and routed to the responsible departments.</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Section scores</span><span class="badge bn" style="font-size:14px;font-weight:600;padding:4px 12px">Overall: 74%</span></div>
+    ${[['Entrance & Lobby',90,'bh'],['Common Areas',74,'bm'],['Safety Equipment',58,'bl'],['Signage',62,'bl'],['Landscaping',80,'bh']].map(([n,v,c])=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+      <div style="font-size:12px;min-width:130px">${n}</div>
+      <div class="bar-wrap"><div class="bar ${c}" style="width:${v}%"></div></div>
+      <div style="font-size:13px;font-weight:600;min-width:34px;color:${v>=80?'var(--green)':v>=70?'#8a4f0a':'var(--red)'}">${v}%</div>
+    </div>`).join('')}
+    <div class="div"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--bg);border-radius:var(--r2)">
+      <div style="font-size:13px;color:var(--muted)">Evidence submitted</div>
+      <div style="font-size:13px;font-weight:500">9 photos · 4 observations</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Issues found (below threshold)</span></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="padding:10px 12px;background:var(--red-bg);border-radius:var(--r2);border:1px solid var(--red-bd)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="p1">P1</span><div style="font-size:13px;font-weight:500">Fire extinguisher blocked — Level 3, Block A</div></div>
+        <div style="font-size:11px;color:var(--red)">Score: 1 · Auto-route → Engineering HOD · 24h SLA</div>
+        <button class="btn btn-ghost btn-xs" style="margin-top:6px" onclick="toast('Viewing 2 photos for this observation')">View 2 photos</button>
+      </div>
+      <div style="padding:10px 12px;background:var(--red-bg);border-radius:var(--r2);border:1px solid var(--red-bd)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="p1">P1</span><div style="font-size:13px;font-weight:500">Emergency exit sign faded — West Wing</div></div>
+        <div style="font-size:11px;color:var(--red)">Score: 2 · Auto-route → Signage HOD · 24h SLA</div>
+        <button class="btn btn-ghost btn-xs" style="margin-top:6px" onclick="toast('Viewing 1 photo for this observation')">View 1 photo</button>
+      </div>
+      <div style="padding:10px 12px;background:var(--amber-bg);border-radius:var(--r2);border:1px solid var(--amber-bd)">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="p2">P2</span><div style="font-size:13px;font-weight:500">Pool gate latch broken — Amenity Deck</div></div>
+        <div style="font-size:11px;color:var(--amber)">Score: 2 · Auto-route → Engineering HOD · 5-day SLA</div>
+        <button class="btn btn-ghost btn-xs" style="margin-top:6px" onclick="toast('Viewing 1 photo for this observation')">View 1 photo</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-hd"><span class="card-hd-title">Your decision</span></div>
+  <div class="form-full"><label class="fl">Add a review comment (visible in the audit record)</label><textarea class="ftarea" rows="2" placeholder="Optional notes..."></textarea></div>
+  <div class="action-bar">
+    <button class="btn btn-green" onclick="toast('Report accepted. 3 tasks created and routed to Engineering and Signage departments.')">✓ Accept — create 3 tasks automatically</button>
+    <button class="btn btn-outline" onclick="showRFIForm()">⟳ Ask for more information (RFI)</button>
+    <button class="btn btn-red" onclick="toast('Report rejected. Archived as read-only. New audit will be created.')">✕ Reject — request new audit</button>
+  </div>
+  <div id="rfi-form" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+    <div class="card-hd-title" style="margin-bottom:10px">Select items requiring clarification</div>
+    ${['Fire extinguisher — additional close-up photos needed','Emergency exit sign — confirm exact corridor reference','Pool gate — close-up of latch mechanism required'].map((t,i)=>`
+    <label style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bg);border-radius:var(--r2);border:1px solid var(--border);margin-bottom:6px;cursor:pointer;font-size:13px">
+      <input type="checkbox" ${i<2?'checked':''} style="width:15px;height:15px"> ${t}</label>`).join('')}
+    <div class="form-full" style="margin-top:8px"><label class="fl">Message to MS Agent</label><textarea class="ftarea" rows="2">Please provide clearer photos for the fire extinguisher area and confirm the exact location of the emergency exit sign.</textarea></div>
+    <button class="btn btn-navy btn-sm" onclick="toast('RFI sent to Sara Al Hashemi. 24-hour SLA timer started.')">Send RFI</button>
+  </div>
+</div>`;};
+
+// ── OWNER: PRIORITY REQUESTS ──
+screens['o-priority']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Priority change requests</div><div class="ph-sub">Department HODs can request a priority change — you decide</div></div></div>
+<div class="notice n-amber"><span class="notice-icon">ℹ</span>If you approve, the SLA clock resets based on the new priority.</div>
+<div class="card">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">Signage faded at Gate 3 — Ramhan Island</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Task TSK-008 · Requested by Reem Al Mansoori (Signage HOD) · 20 Mar 2026</div></div>
+    <div style="display:flex;align-items:center;gap:10px"><span class="p2">Current: P2</span><span style="font-size:18px;color:var(--muted)">→</span><span class="p1">Requested: P1</span></div>
+  </div>
+  <div style="background:var(--bg);border-radius:var(--r2);padding:12px;margin-bottom:14px;border:1px solid var(--border)">
+    <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px">Justification from Reem Al Mansoori</div>
+    <div style="font-size:13px;">Signage removal is now visible from the main road and affects property branding. A VIP inspection is scheduled for 25 March 2026. Urgent replacement needed before then.</div>
+  </div>
+  <div class="form-full"><label class="fl">Your decision comment</label><textarea class="ftarea" rows="2" placeholder="Reason for approval or rejection..."></textarea></div>
+  <div class="action-bar">
+    <button class="btn btn-green" onclick="toast('Approved. Priority changed to P1. SLA recalculated to 24h from now.')">✓ Approve — change to P1</button>
+    <button class="btn btn-red" onclick="toast('Priority change rejected. Task remains P2.')">✕ Reject — keep P2</button>
+  </div>
+</div>`;};
+
+// ── OWNER: EXTENSION REQUESTS ──
+screens['o-extensions']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Extension requests</div><div class="ph-sub">Department HODs can request project list or long-term extensions</div></div></div>
+<div class="card" style="margin-bottom:12px">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">HVAC overhaul — Unit 14B, Bvlgari Mansions</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Task TSK-011 · Engineering HOD: Sara Al Hashemi · Current: P2 · In Progress</div></div>
+    <span class="badge bb">Project List — 15 working days</span>
+  </div>
+  <div style="background:var(--bg);border-radius:var(--r2);padding:12px;margin-bottom:14px;border:1px solid var(--border)">
+    <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px">Justification</div>
+    <div style="font-size:13px;">Full HVAC unit requires specialist contractor assessment and parts procurement. Estimated 12 working days minimum. Cannot be completed within the standard 5-day P2 window.</div>
+  </div>
+  <div class="form-full"><label class="fl">Your decision comment</label><textarea class="ftarea" rows="2" placeholder="Reason for approval or rejection..."></textarea></div>
+  <div class="action-bar">
+    <button class="btn btn-green" onclick="toast('Project list approved. 15 working days granted. Day 14 reminder scheduled.')">✓ Approve 15-day project window</button>
+    <button class="btn btn-red" onclick="toast('Extension rejected. Task remains in standard SLA.')">✕ Reject</button>
+  </div>
+</div>
+<div class="card">
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">Retaining wall repair — East boundary, Ramhan Island</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Task TSK-015 · Engineering HOD: Sara Al Hashemi</div></div>
+    <span class="badge bgr">Offline — 90 days (CapEx)</span>
+  </div>
+  <div style="background:var(--bg);border-radius:var(--r2);padding:12px;margin-bottom:14px;border:1px solid var(--border)">
+    <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px">Justification</div>
+    <div style="font-size:13px;">Structural wall repair requires civil engineering study, permits and CapEx budget approval. Minimum 60 days realistically. Requesting offline long-term tracking.</div>
+  </div>
+  <div class="action-bar">
+    <button class="btn btn-green" onclick="toast('Offline 90-day window approved. Task moved to long-term tracking. Visible in dashboard.')">✓ Approve offline tracking</button>
+    <button class="btn btn-red" onclick="toast('Offline request rejected.')">✕ Reject</button>
+  </div>
+</div>`;};
+
+// ── OWNER: ALL TASKS ──
+screens['o-tasks']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">All tasks</div><div class="ph-sub">Corrective action tasks across all properties and departments</div></div>
+<div class="ph-right">
+  <select class="fsel" style="width:150px"><option>All Departments</option><option>Engineering</option><option>Housekeeping</option><option>Signage</option><option>Landscaping</option></select>
+  <select class="fsel" style="width:120px"><option>All Priorities</option><option>P1 – 24h</option><option>P2 – 5 days</option><option>P3 – 10 days</option></select>
+</div></div>
+<div class="g5" style="margin-bottom:16px">
+  ${[['P1 Tasks','5','var(--red)'],['P2 Tasks','14','#8a4f0a'],['P3 Tasks','28','#0C447C'],['Project List','6','var(--navy)'],['Offline (90d)','4','var(--muted)']].map(([l,v,c])=>`
+  <div class="kcard" style="cursor:pointer;padding:14px" onclick="toast('Filtering by '+\`${l}\`)"><div style="font-size:24px;font-weight:600;color:${c}">${v}</div><div class="klbl">${l}</div></div>`).join('')}
+</div>
+<div class="card" style="padding:0">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Task / Observation</th><th>Property</th><th>Department</th><th>Priority</th><th>Assignee</th><th>SLA Status</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><div style="font-weight:500;font-size:12px">Fire extinguisher blocked – L3</div><div style="font-size:10px;color:var(--muted)">OBS-001</div></td><td style="font-size:12px">Fujairah Beach</td><td><span class="chip">Engineering</span></td><td><span class="p1">P1</span></td><td style="font-size:12px">Mohammed Al Rashdi</td><td><div style="font-size:11px;color:var(--red);font-weight:600">Overdue 2h</div><div class="sla-track"><div class="sla-fill sla-over" style="width:100%"></div></div></td><td><span class="badge ba">For Approval</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Task detail opened')">View</button></td></tr>
+        <tr><td><div style="font-weight:500;font-size:12px">Emergency exit sign faded</div><div style="font-size:10px;color:var(--muted)">OBS-002</div></td><td style="font-size:12px">Fujairah Beach</td><td><span class="chip">Signage</span></td><td><span class="p1">P1</span></td><td style="font-size:12px">Aisha Al Kindi</td><td><div style="font-size:11px;color:var(--amber)">4h remaining</div><div class="sla-track"><div class="sla-fill sla-warn" style="width:80%"></div></div></td><td><span class="badge bb">In Progress</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Task detail opened')">View</button></td></tr>
+        <tr><td><div style="font-weight:500;font-size:12px">Pool gate latch broken</div><div style="font-size:10px;color:var(--muted)">OBS-003</div></td><td style="font-size:12px">Fujairah Beach</td><td><span class="chip">Engineering</span></td><td><span class="p2">P2</span></td><td style="font-size:12px">Mohammed Al Rashdi</td><td><div style="font-size:11px;color:var(--muted)">3 days left</div><div class="sla-track"><div class="sla-fill sla-ok" style="width:60%"></div></div></td><td><span class="badge bgr">New</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Task detail opened')">View</button></td></tr>
+        <tr><td><div style="font-weight:500;font-size:12px">HVAC noise – Unit 14B</div><div style="font-size:10px;color:var(--muted)">OBS-009</div></td><td style="font-size:12px">Ramhan Island</td><td><span class="chip">Engineering</span></td><td><span class="p2">P2</span></td><td style="font-size:12px">Yusuf Al Ameri</td><td><div style="font-size:11px;color:var(--muted)">4 days left</div><div class="sla-track"><div class="sla-fill sla-ok" style="width:80%"></div></div></td><td><span class="badge bb">In Progress</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Task detail opened')">View</button></td></tr>
+        <tr><td><div style="font-weight:500;font-size:12px">Dead palm tree – East garden</div><div style="font-size:10px;color:var(--muted)">OBS-012</div></td><td style="font-size:12px">Bvlgari Mansions</td><td><span class="chip">Landscaping</span></td><td><span class="p3">P3</span></td><td style="font-size:12px">Tariq Al Nuaimi</td><td><div style="font-size:11px;color:var(--muted)">9 days left</div><div class="sla-track"><div class="sla-fill sla-ok" style="width:90%"></div></div></td><td><span class="badge bgr">New</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Task detail opened')">View</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>`;};
+
+// ── OWNER: FOLLOW-UP AUDITS ──
+screens['o-followup']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Follow-up audits</div><div class="ph-sub">Auto-assigned when all observations on an audit are closed and accepted</div></div></div>
+<div class="notice n-green"><span class="notice-icon">✓</span>Bvlgari Mansions — all 4 observations verified and accepted. A follow-up audit has been auto-assigned to Khalid Al Rashidi (different MS agent), scoped to prior observations only.</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Active follow-up audits</span></div>
+    <div class="row-item" style="border-left:3px solid var(--blue)">
+      <div class="ri-main">
+        <div class="ri-title">Bvlgari Mansions — Follow-up Audit</div>
+        <div class="ri-sub">Khalid Al Rashidi · Must complete within 24 hours · Scoped to OBS-001 to OBS-004</div>
+      </div>
+      <span class="badge bb">In Progress</span>
+    </div>
+    <div class="row-item">
+      <div class="ri-main">
+        <div class="ri-title">Ramhan Island — Follow-up Complete</div>
+        <div class="ri-sub">All observations confirmed resolved · No negative feedback</div>
+      </div>
+      <span class="badge bg">Cleared</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">How follow-up audits work</span></div>
+    <div class="tl">
+      <div class="tl-item tl-done"><div class="tl-dot"></div><div class="tl-time">Step 1</div><div class="tl-text">All observations closed and accepted by MS team</div></div>
+      <div class="tl-item tl-done"><div class="tl-dot"></div><div class="tl-time">Step 2 — Auto</div><div class="tl-text">System assigns follow-up to a different MS agent</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 3 — 24h SLA</div><div class="tl-text">MS agent visits site and posts field comments</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 4 — If negative</div><div class="tl-text">Follow-up corrective task created for Dept HOD (24h response)</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-time">Step 5</div><div class="tl-text">MS HOD performs final closure</div></div>
+    </div>
+  </div>
+</div>`;};
+
+// ── OWNER: NOTIFICATIONS ──
+screens['o-notifications']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Notification centre</div><div class="ph-sub">Delivery status of all assignment and task notifications</div></div></div>
+<div class="card" style="padding:0">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Message</th><th>Recipient</th><th>Channel</th><th>Sent</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Audit assignment — Ramhan Island</td><td>Fatima Al Mansoori</td><td><span class="badge bg">WhatsApp + Email</span></td><td>19 Mar, 09:00</td><td><span class="badge bg">Read</span></td><td></td></tr>
+        <tr><td>P1 task assigned — Fire extinguisher</td><td>Mohammed Al Rashdi</td><td><span class="badge bg">WhatsApp + Email</span></td><td>18 Mar, 09:05</td><td><span class="badge bg">Read</span></td><td></td></tr>
+        <tr><td>RFI request — Maryam Island lobby</td><td>Sara Al Hashemi</td><td><span class="badge bg">Email</span></td><td>18 Mar, 14:30</td><td><span class="badge br">No response</span></td><td><button class="btn btn-navy btn-xs" onclick="toast('Re-notification sent to Sara Al Hashemi')">Re-send</button></td></tr>
+        <tr><td>Escalation — P1 SLA breached</td><td>Concern Group Head</td><td><span class="badge bg">Email</span></td><td>19 Mar, 11:00</td><td><span class="badge bg">Delivered</span></td><td></td></tr>
+        <tr><td>Reminder — Review report due</td><td>Ahmed Al Kaabi</td><td><span class="badge bg">Email</span></td><td>19 Mar, 08:00</td><td><span class="badge bg">Read</span></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>`;};
+
+// ── OWNER: ANALYTICS ──
+screens['o-analytics']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Analytics &amp; reporting</div><div class="ph-sub">Real-time KPIs, trends and drill-downs</div></div>
+<div class="ph-right"><select class="fsel" style="width:120px"><option>Q1 2026</option><option>Q4 2025</option><option>YTD</option></select><button class="btn btn-gold btn-sm" onclick="toast('Sending to Power BI workspace...')">Power BI ↗</button><button class="btn btn-outline btn-sm" onclick="toast('CSV downloading...')">⬇ CSV</button></div></div>
+<div class="kgrid kgrid-4" style="margin-bottom:16px">
+  <div class="kcard"><div class="kval">38</div><div class="klbl">Audits completed Q1</div><div class="kchange ku">↑ 12 vs Q4 2025</div></div>
+  <div class="kcard"><div class="kval">4.2h</div><div class="klbl">Avg RFI turnaround</div><div class="kchange kd">Target 4h · +0.2h</div></div>
+  <div class="kcard"><div class="kval">11%</div><div class="klbl">Report rejection rate</div><div class="kchange kd">↑ 3% vs target</div></div>
+  <div class="kcard"><div class="kval">18%</div><div class="klbl">Recurrence rate</div><div class="kchange kd">Engineering: 32%</div></div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Monthly score trend</span></div>
+    <div style="display:flex;align-items:flex-end;gap:5px;height:90px;padding:0 4px">
+      ${[[62,'bl'],[68,'bm'],[71,'bm'],[75,'bh'],[73,'bm'],[78,'bh'],[80,'bh'],[78,'bh']].map(([v,c],i)=>`
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="width:100%;border-radius:3px 3px 0 0;${c==='bh'?'background:var(--green)':c==='bm'?'background:#d4840a':'background:var(--red)'};height:${v}px;max-height:80px"></div>
+        <div style="font-size:9px;color:var(--muted)">${['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'][i]}</div>
+      </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;font-size:10px;color:var(--muted)">
+      <span>■ ≥75% good</span><span style="color:#d4840a">■ 65–74% caution</span><span style="color:var(--red)">■ &lt;65% poor</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Property comparison — Q1 2026</span><button class="btn btn-outline btn-sm" onclick="toast('Generating PDF report...')">⬇ PDF</button></div>
+    <div class="tbl-wrap">
+      <table class="tbl" style="min-width:auto">
+        <thead><tr><th>Property</th><th>Score</th><th>SLA %</th><th>Trend</th></tr></thead>
+        <tbody>
+          <tr><td>Ramhan Island</td><td><span style="font-weight:600;color:var(--green)">88%</span></td><td>95%</td><td style="color:var(--green);font-size:16px">↑</td></tr>
+          <tr><td>Maryam Island</td><td><span style="font-weight:600;color:var(--green)">82%</span></td><td>88%</td><td style="color:var(--green);font-size:16px">↑</td></tr>
+          <tr><td>Fujairah Beach</td><td><span style="font-weight:600;color:#8a4f0a">75%</span></td><td>79%</td><td style="color:#8a4f0a;font-size:16px">→</td></tr>
+          <tr><td>Bvlgari Mansions</td><td><span style="font-weight:600;color:#8a4f0a">71%</span></td><td>72%</td><td style="color:var(--red);font-size:16px">↓</td></tr>
+          <tr><td>Address Fujairah</td><td><span style="font-weight:600;color:var(--red)">65%</span></td><td>65%</td><td style="color:var(--red);font-size:16px">↓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>`;};
+
+// ── OWNER: LEADERSHIP ──
+screens['o-leadership']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Leadership view</div><div class="ph-sub">YTD scorecards, benchmarking and board pack</div></div>
+<div class="ph-right"><button class="btn btn-gold" onclick="toast('Board pack PPT/PDF generating...')">⬇ Board Pack</button></div></div>
+<div class="kgrid kgrid-4">
+  <div class="kcard"><div class="kval">76.8%</div><div class="klbl">YTD avg score</div><div class="kchange ku">↑ 4.2% vs PTD</div></div>
+  <div class="kcard"><div class="kval">312</div><div class="klbl">Total observations YTD</div><div class="klbl" style="margin-top:2px">82 P1 · 140 P2 · 90 P3</div></div>
+  <div class="kcard"><div class="kval">91%</div><div class="klbl">Task closure rate YTD</div><div class="kchange ku">284 of 312 closed</div></div>
+  <div class="kcard"><div class="kval">AED 142K</div><div class="klbl">Est. cost of poor quality</div><div class="kchange kd">Rework + escalation</div></div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Q1–Q4 2025 + Q1 2026</span></div>
+    <div style="display:flex;gap:10px;align-items:flex-end;height:90px">
+      ${[['Q1 25',71,'bm'],['Q2 25',74,'bm'],['Q3 25',77,'bh'],['Q4 25',79,'bh'],['Q1 26 ★',77,'bh']].map(([l,v,c])=>`
+      <div style="flex:1;text-align:center">
+        <div style="border-radius:4px 4px 0 0;${c==='bh'?'background:var(--green)':'background:#d4840a'};height:${v}px;max-height:80px"></div>
+        <div style="font-size:10px;margin-top:4px;color:var(--muted)">${l}<br><span style="font-weight:600;color:var(--navy)">${v}%</span></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Inter-property benchmarking</span></div>
+    ${[['Ramhan Island',88,'bh','Best performer'],['Maryam Island',82,'bh',''],['Fujairah Beach',75,'bm',''],['Bvlgari Mansions',71,'bm',''],['Address Fujairah',65,'bl','Needs attention']].map(([n,v,c,tag])=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <div style="font-size:12px;min-width:130px">${n}</div>
+      <div class="bar-wrap"><div class="bar ${c}" style="width:${v}%"></div></div>
+      <div style="font-size:12px;font-weight:600;min-width:34px">${v}%</div>
+      ${tag?`<span class="badge ${c==='bh'?'bg':'br'}" style="font-size:9px">${tag}</span>`:''}
+    </div>`).join('')}
+  </div>
+</div>`;};
+
+// ── OWNER: SETTINGS ──
+screens['o-settings']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">System settings</div><div class="ph-sub">SLA configuration, integrations and message templates</div></div></div>
+<div class="g2">
+  <div>
+    <div class="card">
+      <div class="card-hd"><span class="card-hd-title">SLA configuration</span></div>
+      ${[['P1 Tasks','24','hours'],['P2 Tasks','5','working days'],['P3 Tasks','10','working days'],['Project List','15','working days'],['Long-term Offline','90','calendar days'],['RFI Turnaround','4','hours'],['Follow-up Visit','24','hours']].map(([l,v,u])=>`
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px">
+        <div style="flex:1;font-size:13px">${l}</div>
+        <input class="fi" value="${v}" style="width:52px;text-align:center">
+        <div style="font-size:12px;color:var(--muted);min-width:90px">${u}</div>
+      </div>`).join('')}
+      <button class="btn btn-navy btn-sm" onclick="toast('SLA settings saved successfully')">Save SLA config</button>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-hd-title">Integrations</span></div>
+      ${[['Oracle Fusion HCM','Read-only sync · 15 min ago','bg'],['Asset Infinity / MSD','Read-only sync · 1h ago','bg'],['WhatsApp Business API','Active · Checklist + task notifications','bg'],['Azure Blob Storage','Active · Evidence media · Unlimited','bg'],['Power BI','Configured · Last push 6h ago','bb'],['Email / Microsoft Graph','Active · All notifications','bg']].map(([n,d,b])=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f4f8">
+        <div style="flex:1"><div style="font-size:13px;font-weight:500">${n}</div><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+        <span class="badge ${b}">Connected</span>
+        <button class="btn btn-ghost btn-xs" onclick="toast('${n} settings opened')">Config</button>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="card-hd"><span class="card-hd-title">Message templates</span></div>
+      <div class="tab-bar"><div class="tab on" onclick="tabOn(this)">English</div><div class="tab" onclick="tabOn(this);toast('Arabic template loaded')">العربية</div></div>
+      <div class="form-full"><label class="fl">Template type</label><select class="fsel" onchange="toast('Template loaded: '+this.value)"><option>Task assignment</option><option>RFI notification</option><option>Escalation alert</option><option>Closure notification</option><option>Follow-up assignment</option></select></div>
+      <textarea class="ftarea" rows="7" style="margin-bottom:8px">Dear {assignee_name},
+
+A corrective action task has been assigned to you.
+
+Property: {property_name}
+Task: {task_description}
+Priority: {priority} | SLA Due: {due_date}
+
+Please log in to the Eagle Hills Quality Portal to action this task.
+
+Eagle Hills Quality Team</textarea>
+      <button class="btn btn-navy btn-sm" onclick="toast('Template saved')">Save template</button>
+    </div>
+  </div>
+</div>`;};
+
+// ── OWNER: ROUTING MATRIX ──
+screens['o-routing']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Routing &amp; ownership matrix</div><div class="ph-sub">Maps checklist categories to departments for automatic task routing</div></div>
+<div class="ph-right"><button class="btn btn-navy" onclick="toast('Routing matrix saved')">Save matrix</button></div></div>
+<div class="card" style="padding:0">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>Checklist category</th><th>Primary department</th><th>Secondary department</th><th>Department HOD</th><th>Escalation to</th><th></th></tr></thead>
+      <tbody>
+        ${[['Entrance & Lobby – Cleanliness','Housekeeping','—','Omar Al Neyadi','Country Head'],['Signage & Branding','Signage','Housekeeping','Reem Al Mansoori','Group Leadership'],['Engineering & Maintenance','Engineering','—','Sara Al Hashemi','Country Head'],['Pool & Leisure Facilities','Engineering','Housekeeping','Sara Al Hashemi','Country Head'],['Landscaping & Exteriors','Landscaping','—','Nasser Al Qubaisi','Country Head'],['Safety Equipment & Fire','Security','Engineering','Hamad Al Dhaheri','Group Leadership'],['F&B Outlets','F&B','Housekeeping','Lama Al Zaabi','Country Head']].map(([cat,pri,sec,hod,esc])=>`
+        <tr>
+          <td style="font-weight:500;font-size:12px">${cat}</td>
+          <td><select class="fsel" style="font-size:12px;padding:5px 8px"><option>${pri}</option><option>Engineering</option><option>Housekeeping</option><option>Signage</option></select></td>
+          <td><select class="fsel" style="font-size:12px;padding:5px 8px"><option>${sec}</option><option>—</option><option>Engineering</option><option>Housekeeping</option></select></td>
+          <td style="font-size:12px">${hod}</td>
+          <td><span class="badge bn" style="font-size:10px">${esc}</span></td>
+          <td><button class="btn btn-ghost btn-xs" onclick="toast('Row saved')">Save</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+</div>`;};
+
+// ── OWNER: CHECKLIST BUILDER ──
+screens['o-checklist-builder']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Checklist builder</div><div class="ph-sub">Create, version and publish audit templates</div></div>
+<div class="ph-right"><button class="btn btn-outline" onclick="toast('Draft saved')">Save draft</button><button class="btn btn-navy" onclick="toast('New template created')">+ New template</button></div></div>
+<div class="g2" style="align-items:start">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Templates</span><input class="fi" style="width:120px;padding:5px 9px;font-size:12px" placeholder="Search..."></div>
+    ${[['Full Property Audit','18 items · v3.2','bg','on'],['Housekeeping Inspection','12 items · v2.1','bg',''],['Safety & Security Check','9 items · v1.4','bg',''],['VIP Property Audit','22 items · v4.0','bg',''],['Landscaping Walkthrough','8 items · v1.0','ba','']].map(([n,d,b,sel])=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;border:${sel?'2px solid var(--navy)':'1px solid var(--border)'};background:${sel?'#f0f4fa':'var(--bg)'};margin-bottom:6px;cursor:pointer" onclick="toast('Template loaded: ${n}')">
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${n}</div><div style="font-size:11px;color:var(--muted)">${d}</div></div>
+      <span class="badge ${b}">Active</span>
+    </div>`).join('')}
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Full Property Audit</span><span class="badge bb">v3.2</span></div>
+    <div class="form-row"><div><label class="fl">Template name</label><input class="fi" value="Full Property Audit"></div><div><label class="fl">Score threshold (trigger task)</label><select class="fsel"><option>Score below 3 (1 or 2)</option><option>Score of 1 only</option></select></div></div>
+    <div style="font-size:12px;font-weight:600;color:var(--navy);margin-bottom:8px;padding:7px 10px;background:var(--bg);border-radius:var(--r2)">Section 1: Entrance &amp; Lobby <span style="font-weight:400;color:var(--muted)">(Weight: 20%)</span></div>
+    ${[['Main entrance cleanliness','Housekeeping',true],['Signage visibility &amp; branding','Signage',true],['Lobby furniture &amp; décor','Housekeeping',false]].map(([q,d,mand],i)=>`
+    <div class="ci ${i===0?'active':''}">
+      <div class="ci-hd"><div class="ci-num">${i+1}</div><div class="ci-lbl">${q}</div>${mand?'<span class="badge br" style="font-size:10px">Photo required</span>':''}</div>
+      <div class="ci-dept">Dept: ${d} · Likert 1, 2, 4, 5, N/A</div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button class="btn btn-ghost btn-xs" onclick="toast('Item edited')">Edit</button>
+        <button class="btn btn-ghost btn-xs" style="color:var(--red)" onclick="toast('Item removed')">Remove</button>
+      </div>
+    </div>`).join('')}
+    <button class="btn btn-ghost btn-sm" style="margin-top:4px;width:100%" onclick="toast('New item added')">+ Add item to section</button>
+    <div class="action-bar" style="margin-top:12px">
+      <button class="btn btn-gold" onclick="toast('Template published as v3.3')">Publish v3.3</button>
+      <button class="btn btn-outline" onclick="toast('Preview opened')">Preview</button>
+      <button class="btn btn-outline" onclick="toast('Version history opened')">Version history</button>
+    </div>
+  </div>
+</div>`;};
+
+// ─────────────────────────────────────────────
+// AUDITOR SCREENS
+// ─────────────────────────────────────────────
+screens['a-home']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">My assignments</div><div class="ph-sub">Tap an audit to start your field visit</div></div></div>
+<div class="notice n-blue"><span class="notice-icon">ℹ</span>You will receive a WhatsApp message and email each time a new audit is assigned to you.</div>
+${[
+  ['Ramhan Island — Full Property Audit','Due 20 Mar 2026 · 18 items · Abu Dhabi','In Progress','11/18 done','bn','a-field'],
+  ['Maryam Island — Housekeeping Inspection','Due 22 Mar 2026 · 12 items · Sharjah','Not started','','ba','a-field'],
+  ['Bvlgari Mansions — VIP Property Audit','Completed 15 Mar 2026 · Score: 88%','Completed','','bg',''],
+].map(([t,s,st,prog,b,dest])=>`
+<div class="row-item ${dest?'':''}style="cursor:${dest?'pointer':'default'}" ${dest?`onclick="go('${dest}')"`:''}">
+  <div class="ri-icon" style="background:${b==='bg'?'var(--green-bg)':b==='ba'?'var(--amber-bg)':'var(--sky)'}">🏠</div>
+  <div class="ri-main"><div class="ri-title">${t}</div><div class="ri-sub">${s}</div></div>
+  <div class="ri-actions">
+    <div style="text-align:right"><span class="badge ${b}">${st}</span>${prog?`<div style="font-size:11px;color:var(--muted);margin-top:3px">${prog}</div>`:''}
+    </div>
+    ${dest?`<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();go('${dest}')">Open</button>`:''}
+  </div>
+</div>`).join('')}`;};
+
+screens['a-field']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Field audit</div><div class="ph-sub">Ramhan Island — Full Property Audit · Due 20 Mar 2026</div></div>
+<div class="ph-right"><span class="badge bg">● Online</span><button class="btn btn-outline btn-sm" onclick="toast('Draft saved. You can continue later — even offline.')">Save draft</button><button class="btn btn-navy" onclick="goSubmit()">Submit audit</button></div></div>
+<div class="audit-progress">
+  <div class="ap-text">
+    <div class="ap-label">Your progress on this audit</div>
+    <div class="ap-track"><div class="ap-fill" style="width:61%"></div></div>
+    <div class="ap-hint">11 of 18 items scored · Section 2 of 5</div>
+  </div>
+  <div class="ap-num"><div class="ap-big">61%</div><div class="ap-small">complete</div></div>
+</div>
+<div class="map-box">
+  <div class="map-grid-lines"></div>
+  <div class="map-pin" style="top:38%;left:32%" onclick="toast('Zone A: Entrance & Lobby — 3 items')">📍</div>
+  <div class="map-pin" style="top:58%;left:55%" onclick="toast('Zone B: Pool & Common Areas — 5 items')">📍</div>
+  <div class="map-pin" style="top:28%;left:68%" onclick="toast('Zone C: Villa Units — 4 items')">📍</div>
+  <div class="map-lbl">Ramhan Island — tap a zone pin to see items</div>
+</div>
+<div style="font-size:14px;font-weight:600;color:var(--navy);margin-bottom:10px">Section 2: Common Areas <span style="font-size:12px;font-weight:400;color:var(--muted)">(Weight 25%)</span></div>
+
+<div class="ci active">
+  <div class="ci-hd"><div class="ci-num">4</div><div class="ci-lbl">Pool area cleanliness &amp; maintenance</div><span class="badge br" style="font-size:10px">Photo required</span></div>
+  <div class="ci-dept">Dept: Housekeeping · Mandatory evidence for low scores</div>
+  <div class="likert-row">
+    <div class="lk" onclick="lkClick(this,'s1')">1</div>
+    <div class="lk" onclick="lkClick(this,'s2')">2</div>
+    <div class="lk s4" onclick="lkClick(this,'s4')">4</div>
+    <div class="lk" onclick="lkClick(this,'s5')">5</div>
+    <div class="lk" onclick="lkClick(this,'sna')">N/A</div>
+    <span class="likert-note">1=very poor · 2=poor · 4=good · 5=excellent · no 3</span>
+  </div>
+  <div style="margin-top:10px"><input class="fi" placeholder="Add your comment..."><div style="font-size:12px;font-weight:500;color:var(--muted);margin:8px 0 6px">Upload evidence (auto-tagged with time &amp; location)</div>
+  <div class="ev-grid" style="grid-template-columns:repeat(4,64px)">
+    <div class="ev-thumb" onclick="toast('Photo captured — saved to Audit Folder RAM-2026-047')"><div class="ev-ic">📷</div>Photo</div>
+    <div class="ev-thumb" onclick="toast('Video recorded')"><div class="ev-ic">🎥</div>Video</div>
+    <div class="ev-thumb" onclick="toast('File attached')"><div class="ev-ic">📎</div>File</div>
+    <div class="ev-thumb dashed" onclick="toast('Add more evidence')"><div class="ev-ic" style="font-size:16px">+</div>More</div>
+  </div>
+  <div style="font-size:10px;color:var(--muted);margin-top:5px">2 files saved · Audit Folder RAM-2026-047 · 14:32 GST</div></div>
+  <div style="margin-top:10px"><button class="btn btn-navy btn-sm" onclick="go('a-observations')">+ Log an observation for this item</button></div>
+</div>
+
+<div class="ci">
+  <div class="ci-hd"><div class="ci-num">5</div><div class="ci-lbl">Gymnasium equipment &amp; hygiene</div></div>
+  <div class="ci-dept">Dept: Engineering / Housekeeping</div>
+  <div class="likert-row">
+    <div class="lk" onclick="lkClick(this,'s1')">1</div><div class="lk" onclick="lkClick(this,'s2')">2</div><div class="lk" onclick="lkClick(this,'s4')">4</div><div class="lk s5" onclick="lkClick(this,'s5')">5</div><div class="lk" onclick="lkClick(this,'sna')">N/A</div>
+  </div>
+</div>
+
+<div class="ci">
+  <div class="ci-hd"><div class="ci-num">6</div><div class="ci-lbl">Elevator condition &amp; cleanliness</div><span class="badge br" style="font-size:10px">Comment needed if score 1 or 2</span></div>
+  <div class="ci-dept">Dept: Engineering</div>
+  <div class="likert-row">
+    <div class="lk" onclick="lkClick(this,'s1')">1</div><div class="lk s2" onclick="lkClick(this,'s2')">2</div><div class="lk" onclick="lkClick(this,'s4')">4</div><div class="lk" onclick="lkClick(this,'s5')">5</div><div class="lk" onclick="lkClick(this,'sna')">N/A</div>
+  </div>
+  <input class="fi" style="margin-top:8px;border-color:var(--red)" placeholder="Please describe the issue (required for score 1 or 2)...">
+</div>
+
+<div style="display:flex;gap:10px;margin-top:10px">
+  <button class="btn btn-outline" onclick="toast('Section 1 loaded')">← Section 1</button>
+  <button class="btn btn-navy" style="flex:1" onclick="toast('Moving to Section 3: Safety Equipment')">Next: Section 3 →</button>
+</div>`;};
+
+screens['a-evidence']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Evidence vault</div><div class="ph-sub">Audit Folder RAM-2026-047 · Review, tag and link all photos to observations</div></div>
+<div class="ph-right"><button class="btn btn-navy" onclick="toast('Upload dialog opened — files auto-tagged with timestamp and location')">+ Upload media</button></div></div>
+<div class="notice n-amber"><span class="notice-icon">⚠</span>6 photos are not yet tagged to an observation. Tag them before you can submit your report.</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Untagged media</span><span class="badge br">6 pending</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      ${[['IMG_0421.jpg','14:32 · Pool area','📷'],['VID_0422.mp4','14:45 · Lobby B','🎥'],['IMG_0430.jpg','15:10 · Gate 2','📷'],['IMG_0435.jpg','15:30 · Gym','📷']].map(([n,d,ic])=>`
+      <div style="border:1px solid var(--border);border-radius:8px;overflow:hidden;cursor:pointer" onclick="showTagForm('${n}')">
+        <div style="background:var(--sky);height:64px;display:flex;align-items:center;justify-content:center;font-size:32px">${ic}</div>
+        <div style="padding:7px 9px"><div style="font-size:11px;font-weight:500">${n}</div><div style="font-size:10px;color:var(--muted)">${d}</div><span class="badge br" style="font-size:9px;margin-top:3px">Untagged</span></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Tagged &amp; linked</span><span class="badge bg">8 linked</span></div>
+    ${[['IMG_0410.jpg','14:05 · OBS-001 · Fire extinguisher','bg'],['VID_0415.mp4','14:18 · OBS-002 · Exit sign','bg'],['IMG_0418.jpg','14:22 · OBS-003 · Pool gate','bg']].map(([n,d,b])=>`
+    <div class="row-item">
+      <div style="font-size:22px">📷</div>
+      <div class="ri-main"><div class="ri-title">${n}</div><div class="ri-sub">${d}</div></div>
+      <span class="badge ${b}">Tagged</span>
+      <button class="btn btn-ghost btn-xs" onclick="toast('Preview opened')">View</button>
+    </div>`).join('')}
+  </div>
+</div>
+<div id="tag-form" class="hidden">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title" id="tag-filename">Tag evidence</span></div>
+    <div class="form-full"><label class="fl">Link to which observation?</label><select class="fsel"><option>— Select observation —</option><option>OBS-001 · Fire extinguisher blocked</option><option>OBS-002 · Emergency exit signage</option><option>OBS-003 · Pool gate latch</option><option>OBS-004 · Lobby carpet stain</option><option>+ Create new observation</option></select></div>
+    <div class="action-bar">
+      <button class="btn btn-navy" onclick="document.getElementById('tag-form').classList.add('hidden');toast('Media tagged and linked to observation.')">Tag &amp; link</button>
+      <button class="btn btn-outline" onclick="document.getElementById('tag-form').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>`;};
+
+screens['a-observations']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">My observations</div><div class="ph-sub">Observations logged during this audit — each needs a priority, location and photo</div></div>
+<div class="ph-right"><button class="btn btn-navy" onclick="showObsForm()">+ New observation</button></div></div>
+<div class="notice n-blue"><span class="notice-icon">ℹ</span>Select a checklist item — property, template and section details fill in automatically.</div>
+<div id="obs-form" class="hidden">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Log new observation</span></div>
+    <div class="form-row">
+      <div><label class="fl">Checklist item (auto-fills details)</label><select class="fsel"><option>Pool area cleanliness</option><option>Elevator condition</option><option>Emergency exit signage</option><option>Fire suppression equipment</option></select></div>
+      <div><label class="fl">Urgency level</label><select class="fsel"><option>P1 — Fix within 24 hours (critical safety / brand)</option><option>P2 — Fix within 5 working days</option><option>P3 — Fix within 10 working days</option></select></div>
+    </div>
+    <div class="notice n-blue" style="margin-top:0"><span class="notice-icon">ℹ</span>Property: Ramhan Island · Template: Full Property Audit · Section: Common Areas — auto-filled</div>
+    <div class="form-row">
+      <div><label class="fl">Where is the issue? (exact location)</label><input class="fi" placeholder="e.g. Level 3, Block A near fire exit"></div>
+      <div><label class="fl">Link evidence from vault</label><select class="fsel"><option>IMG_0421 — Pool area, 14:32</option><option>IMG_0430 — Gate 2, 15:10</option><option>VID_0422 — Lobby B, 14:45</option></select></div>
+    </div>
+    <div class="form-full"><label class="fl">Describe what you found</label><textarea class="ftarea" rows="2" placeholder="Clear description of the issue..."></textarea></div>
+    <div class="notice n-amber"><span class="notice-icon">⚠</span>A photo is mandatory. You cannot submit your report until every observation has at least one photo linked.</div>
+    <div class="action-bar">
+      <button class="btn btn-navy" onclick="document.getElementById('obs-form').classList.add('hidden');toast('Observation OBS-005 saved and linked to evidence.')">Save observation</button>
+      <button class="btn btn-outline" onclick="document.getElementById('obs-form').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="card" style="padding:0">
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>ID</th><th>Checklist item</th><th>Location</th><th>Priority</th><th>Evidence</th><th>Score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600;color:var(--navy)">OBS-001</td><td>Fire extinguisher access blocked</td><td>Level 3 – Block A</td><td><span class="p1">P1</span></td><td><span class="badge bb">2 photos</span></td><td><span class="badge br">1</span></td><td><span class="badge bg">Linked</span></td><td><button class="btn btn-ghost btn-xs" onclick="toast('Observation detail opened')">View</button></td></tr>
+        <tr><td style="font-weight:600;color:var(--navy)">OBS-002</td><td>Emergency exit signage faded</td><td>West Wing Corridor</td><td><span class="p1">P1</span></td><td><span class="badge bb">1 photo</span></td><td><span class="badge br">2</span></td><td><span class="badge bg">Linked</span></td><td><button class="btn btn-ghost btn-xs" onclick="toast('Observation detail opened')">View</button></td></tr>
+        <tr><td style="font-weight:600;color:var(--navy)">OBS-003</td><td>Pool gate latch broken</td><td>Amenity Deck – Pool</td><td><span class="p2">P2</span></td><td><span class="badge bb">1 photo</span></td><td><span class="badge ba">2</span></td><td><span class="badge bg">Linked</span></td><td><button class="btn btn-ghost btn-xs" onclick="toast('Observation detail opened')">View</button></td></tr>
+        <tr><td style="font-weight:600;color:var(--navy)">OBS-004</td><td>Lobby carpet stain – Tower A</td><td>Ground Floor Lobby</td><td><span class="p3">P3</span></td><td><span class="badge br">Missing</span></td><td><span class="badge ba">2</span></td><td><span class="badge br">No photo</span></td><td><div style="display:flex;gap:4px"><button class="btn btn-ghost btn-xs" onclick="go('a-evidence')">Add photo</button><button class="btn btn-navy btn-xs" onclick="toast('OBS-004 linked to evidence')">Link</button></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>`;};
+
+// ─────────────────────────────────────────────
+// DEPT HEAD SCREENS
+// ─────────────────────────────────────────────
+screens['d-home']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Good morning, Sara</div><div class="ph-sub">Engineering Department · Fujairah Beach Residence &amp; Ramhan Island</div></div></div>
+<div class="kgrid kgrid-3">
+  <div class="kcard"><div class="kval" style="color:var(--red)">7</div><div class="klbl">Tasks assigned to your team</div><div class="kchange kd">2 are overdue</div></div>
+  <div class="kcard"><div class="kval" style="color:var(--amber)">3</div><div class="klbl">Waiting for your approval</div><div class="kchange kd">Action today</div></div>
+  <div class="kcard"><div class="kval">2</div><div class="klbl">Tasks to request extension for</div><div class="kchange ku">Send to MS Process Owner</div></div>
+</div>
+<div class="g2">
+  <div>
+    <div class="sec-title">Act now</div>
+    <div class="row-item" style="border-left:3px solid var(--red);cursor:pointer" onclick="go('d-approve')">
+      <div class="ri-icon" style="background:var(--red-bg)">🔧</div>
+      <div class="ri-main"><div class="ri-title">Fire extinguisher — Mohammed Al Rashdi submitted fix</div><div class="ri-sub">Waiting for your approval · P1 · Overdue</div></div>
+      <div class="ri-actions"><button class="btn btn-navy btn-sm" onclick="event.stopPropagation();go('d-approve')">Review &amp; Approve</button></div>
+    </div>
+    <div class="row-item" style="cursor:pointer" onclick="go('d-tasks')">
+      <div class="ri-icon" style="background:var(--sky)">🔧</div>
+      <div class="ri-main"><div class="ri-title">Pool gate latch — assign to a team member</div><div class="ri-sub">P2 · Not yet assigned · 3 days remaining</div></div>
+      <div class="ri-actions"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();go('d-tasks')">Assign task</button></div>
+    </div>
+    <div class="row-item" style="cursor:pointer" onclick="go('d-requests')">
+      <div class="ri-icon" style="background:var(--amber-bg)">📅</div>
+      <div class="ri-main"><div class="ri-title">HVAC overhaul — needs more time</div><div class="ri-sub">Request a 15-day project window from MS Process Owner</div></div>
+      <div class="ri-actions"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();go('d-requests')">Send request</button></div>
+    </div>
+  </div>
+  <div>
+    <div class="sec-title">Your team</div>
+    ${[['Mohammed Al Rashdi','3 tasks · 1 awaiting your approval','ba','Busy'],['Yusuf Al Ameri','2 tasks · On track','bg','Available'],['Tariq Al Nuaimi','1 task · On track','bg','Available'],['Layla Al Zaabi','No active tasks','bgr','Free']].map(([n,d,b,st])=>`
+    <div class="row-item">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#0C447C;flex-shrink:0">${n.split(' ').map(x=>x[0]).slice(0,2).join('')}</div>
+      <div class="ri-main"><div class="ri-title">${n}</div><div class="ri-sub">${d}</div></div>
+      <span class="badge ${b}">${st}</span>
+    </div>`).join('')}
+  </div>
+</div>`;};
+
+screens['d-tasks']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Task inbox</div><div class="ph-sub">Tasks auto-routed to your department</div></div></div>
+${[
+  ['TSK-001','Fire extinguisher blocked – Level 3','Fujairah Beach','P1','Overdue 2h','For Approval','ba'],
+  ['TSK-003','Pool gate latch broken – Amenity Deck','Fujairah Beach','P2','3 days left','New','bgr'],
+  ['TSK-009','HVAC noise – Unit 14B','Ramhan Island','P2','4 days left','In Progress','bb'],
+  ['TSK-015','Retaining wall repair – East boundary','Ramhan Island','P3','9 days left','New','bgr'],
+].map(([id,t,prop,pri,sla,st,sb])=>`
+<div class="card" style="padding:14px 16px;margin-bottom:10px">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <span style="font-size:11px;font-weight:500;color:var(--muted)">${id}</span>
+        <div style="font-size:13px;font-weight:600">${t}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted)">${prop} · SLA: ${sla}</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span class="${pri==='P1'?'p1':pri==='P2'?'p2':'p3'}">${pri}</span>
+      <span class="badge ${sb}">${st}</span>
+      <button class="btn btn-outline btn-sm" onclick="toast('Assign task form opened')">Assign to team</button>
+      <button class="btn btn-ghost btn-sm" onclick="go('d-requests')">Request extension</button>
+    </div>
+  </div>
+  <div style="margin-top:10px">
+    <div class="form-row" style="margin-bottom:0">
+      <div><label class="fl">Assign to</label><select class="fsel" style="font-size:12px"><option>— Select team member —</option><option>Mohammed Al Rashdi</option><option>Yusuf Al Ameri</option><option>Tariq Al Nuaimi</option><option>Layla Al Zaabi</option></select></div>
+      <div><label class="fl">Due date</label><input type="date" class="fi" style="font-size:12px"></div>
+    </div>
+    <button class="btn btn-navy btn-sm" style="margin-top:8px" onclick="toast('Task assigned. Team member notified.')">Assign &amp; notify</button>
+  </div>
+</div>`).join('')}`;};
+
+screens['d-approve']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Approve staff submission</div><div class="ph-sub">Mohammed Al Rashdi submitted his fix — review and decide</div></div></div>
+<div class="step-flow">
+  <div class="step-node s-done">Task assigned</div><div class="s-arrow">→</div>
+  <div class="step-node s-done">In progress</div><div class="s-arrow">→</div>
+  <div class="step-node s-active">For your approval</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">Preventive action</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">MS verification</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">Closed</div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">TSK-001 — Fire extinguisher blocked, Level 3</span><span class="p1">P1</span></div>
+    <div style="background:var(--bg);border-radius:var(--r2);padding:12px;margin-bottom:12px;border:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px">What Mohammed did</div>
+      <div style="font-size:13px;line-height:1.6">Fire extinguisher relocated and access path cleared. Floor markings applied. Area supervisor confirmed fix on-site 19 Mar 2026, 08:30.</div>
+    </div>
+    <div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:8px">Evidence uploaded by Mohammed</div>
+    <div class="ev-grid" style="grid-template-columns:repeat(3,80px)">
+      <div class="ev-thumb" onclick="toast('Before photo — extinguisher area blocked')"><div class="ev-ic">📷</div>Before</div>
+      <div class="ev-thumb" onclick="toast('After photo — area cleared and marked')"><div class="ev-ic">📷</div>After</div>
+      <div class="ev-thumb" onclick="toast('Action note viewed')"><div class="ev-ic">📄</div>Note</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Your approval decision</span></div>
+    <div class="form-full"><label class="fl">Your comment (required for rejection)</label><textarea class="ftarea" rows="2" placeholder="Notes on approval or rejection..."></textarea></div>
+    <div class="action-bar" style="flex-direction:column;gap:8px">
+      <button class="btn btn-green" style="width:100%" onclick="showPreventiveForm()">✓ Approve Mohammed's work</button>
+      <button class="btn btn-outline" style="width:100%;color:var(--amber)" onclick="toast('RFI sent to Mohammed — targeted questions reopened')">⟳ Ask for more information</button>
+      <button class="btn btn-red" style="width:100%" onclick="toast('Sent back to Mohammed for rework with your comments')">✕ Send back for rework</button>
+    </div>
+  </div>
+</div>
+<div id="preventive-form" class="hidden">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Now: record what you will do to prevent this happening again</span></div>
+    <div class="form-row">
+      <div><label class="fl">Type of preventive action</label><select class="fsel"><option>Update the SOP / procedure</option><option>Add to recurring inspection schedule</option><option>Staff training programme</option><option>Vendor SLA update</option></select></div>
+      <div><label class="fl">Attach supporting document (optional)</label><input type="file" class="fi" style="padding:6px"></div>
+    </div>
+    <div class="form-full"><label class="fl">Describe the preventive action</label><textarea class="ftarea" rows="3" placeholder="What will you do to ensure this issue does not recur?"></textarea></div>
+    <div class="action-bar">
+      <button class="btn btn-navy" onclick="toast('Approved and preventive action submitted. Now goes to MS team for final verification.')">Submit approval + preventive action</button>
+    </div>
+  </div>
+</div>`;};
+
+screens['d-team']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">My team</div><div class="ph-sub">Engineering Department — task workload overview</div></div></div>
+${[
+  ['Mohammed Al Rashdi','MR','Senior Engineer','3 active · 1 for approval · Overdue','ba'],
+  ['Yusuf Al Ameri','YA','Engineer','2 active · On track','bg'],
+  ['Tariq Al Nuaimi','TN','Engineer','1 active · On track','bg'],
+  ['Layla Al Zaabi','LZ','Engineering Coordinator','No active tasks','bgr'],
+].map(([n,i,r,d,b])=>`
+<div class="card" style="display:flex;align-items:center;gap:14px;padding:14px 16px">
+  <div style="width:42px;height:42px;border-radius:50%;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#0C447C;flex-shrink:0">${i}</div>
+  <div style="flex:1"><div style="font-size:14px;font-weight:500">${n}</div><div style="font-size:12px;color:var(--muted)">${r} · ${d}</div></div>
+  <span class="badge ${b}">${b==='ba'?'Busy':b==='bg'?'On track':'Free'}</span>
+  <button class="btn btn-outline btn-sm" onclick="toast('Viewing tasks for ${n}')">View tasks</button>
+</div>`).join('')}`;};
+
+screens['d-preventive']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Preventive actions</div><div class="ph-sub">Record what you will do to prevent recurrence after each fix is approved</div></div></div>
+<div class="notice n-blue"><span class="notice-icon">ℹ</span>Preventive actions are linked to the originating observation. The MS team will verify them before final closure.</div>
+${[
+  ['TSK-001','Fire extinguisher blocked','Submitted','SOP update — monthly fire access inspection added to schedule','bg'],
+  ['TSK-002','HVAC unit fault – Unit 8A','Awaiting','No action yet submitted','ba'],
+].map(([id,t,st,desc,b])=>`
+<div class="card">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+    <div style="flex:1"><div style="font-size:14px;font-weight:600">${id} — ${t}</div></div>
+    <span class="badge ${b}">${st}</span>
+  </div>
+  ${st==='Submitted'?`<div style="font-size:13px;color:var(--text);background:var(--bg);padding:10px;border-radius:var(--r2);border:1px solid var(--border)">${desc}</div>
+  <button class="btn btn-ghost btn-sm" style="margin-top:10px" onclick="toast('Preventive action edited')">Edit</button>`:
+  `<div class="form-full"><label class="fl">Type</label><select class="fsel"><option>Update SOP</option><option>Inspection schedule</option><option>Staff training</option></select></div>
+  <div class="form-full"><label class="fl">Describe action</label><textarea class="ftarea" rows="2" placeholder="What will prevent this recurring?"></textarea></div>
+  <button class="btn btn-navy btn-sm" onclick="toast('Preventive action submitted for MS verification')">Submit for MS verification</button>`}
+</div>`).join('')}`;};
+
+screens['d-requests']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Send requests</div><div class="ph-sub">Request priority changes or time extensions from the MS Process Owner</div></div></div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Request a priority change</span></div>
+    <div class="notice n-amber"><span class="notice-icon">ℹ</span>The MS Process Owner will approve or reject. SLA resets if approved.</div>
+    <div class="form-full"><label class="fl">Which task?</label><select class="fsel"><option>TSK-008 · Signage faded – Gate 3, Ramhan Island (P2)</option><option>TSK-009 · HVAC noise – Unit 14B (P2)</option></select></div>
+    <div class="form-row">
+      <div><label class="fl">Current priority</label><select class="fsel"><option>P2 — 5 working days</option></select></div>
+      <div><label class="fl">Requesting change to</label><select class="fsel"><option>P1 — 24 hours (urgent)</option><option>P3 — 10 working days</option></select></div>
+    </div>
+    <div class="form-full"><label class="fl">Reason (be specific)</label><textarea class="ftarea" rows="3" placeholder="Why does this priority need to change?"></textarea></div>
+    <button class="btn btn-navy" onclick="toast('Priority change request sent to MS Process Owner for approval.')">Send priority change request</button>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Request more time</span></div>
+    <div class="form-full"><label class="fl">Which task?</label><select class="fsel"><option>TSK-011 · HVAC overhaul – Bvlgari Mansions (P2)</option><option>TSK-015 · Retaining wall – Ramhan Island (P3)</option></select></div>
+    <div class="form-full"><label class="fl">Type of extension needed</label><select class="fsel"><option>Project list — 15 extra working days (procurement / scheduling)</option><option>One more 15-day extension (max one allowed)</option><option>Long-term offline — 90 days (structural / CapEx work)</option></select></div>
+    <div class="form-full"><label class="fl">Justification</label><textarea class="ftarea" rows="3" placeholder="Explain why this task needs more time — e.g. parts on order, structural assessment needed..."></textarea></div>
+    <button class="btn btn-navy" onclick="toast('Extension request sent to MS Process Owner for approval.')">Send extension request</button>
+  </div>
+</div>`;};
+
+// ─────────────────────────────────────────────
+// DEPT STAFF SCREENS
+// ─────────────────────────────────────────────
+screens['s-home']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">My tasks</div><div class="ph-sub">Mohammed Al Rashdi · Engineering Team · Fujairah Beach &amp; Ramhan Island</div></div></div>
+<div class="notice n-red"><span class="notice-icon">⚠</span>You have 1 overdue task. Please action it immediately and upload your evidence.</div>
+${[
+  ['🔧','Fire extinguisher blocked — Level 3','Fujairah Beach · Assigned by Sara Al Hashemi','P1','Overdue 2 hours','p1','sla-over',100,'s-submit'],
+  ['🔧','Pool gate latch broken — Amenity Deck','Fujairah Beach · Assigned by Sara Al Hashemi','P2','3 days remaining','p2','sla-ok',60,'s-submit'],
+  ['✓','HVAC filter replacement — Unit 8A','Completed and approved by Sara Al Hashemi','—','Done','—','sla-ok',100,''],
+].map(([ic,t,s,pr,sla,pcl,scl,pct,dest])=>`
+<div class="card" style="padding:14px 16px;cursor:${dest?'pointer':'default'};border:${pr==='P1'?'2px solid var(--red-bd)':'1px solid var(--border)'}" ${dest?`onclick="go('${dest}')"`:''}>
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="ri-icon" style="width:44px;height:44px;background:${pr==='P1'?'var(--red-bg)':pr==='P2'?'var(--amber-bg)':'var(--green-bg)'};">${ic}</div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:600;margin-bottom:3px">${t}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${s}</div>
+      ${pr!=='—'?`<div style="display:flex;align-items:center;gap:8px">
+        <span class="${pcl}">${pr}</span>
+        <span style="font-size:12px;color:${sla.includes('Overdue')?'var(--red)':sla.includes('remaining')?'var(--muted)':'var(--green)'};font-weight:${sla.includes('Overdue')?'600':'400'}">${sla}</span>
+      </div>
+      <div class="sla-track" style="margin-top:6px;max-width:300px"><div class="sla-fill ${scl}" style="width:${pct}%"></div></div>`:'<span class="badge bg">Done ✓</span>'}
+    </div>
+    ${dest?`<button class="btn btn-navy btn-sm" onclick="event.stopPropagation();go('${dest}')">Open task</button>`:''}
+  </div>
+</div>`).join('')}`;};
+
+screens['s-submit']=function(){return `
+<div class="ph"><div class="ph-left"><div class="ph-title">Fix &amp; submit your work</div><div class="ph-sub">Fire extinguisher blocked — Level 3, Block A · Fujairah Beach Residence</div></div></div>
+<div class="step-flow">
+  <div class="step-node s-done">Task received</div><div class="s-arrow">→</div>
+  <div class="step-node s-active">You fix &amp; submit</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">HOD approves</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">MS verifies</div><div class="s-arrow">→</div>
+  <div class="step-node s-todo">Case closed</div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">What you need to fix</span><span class="p1">P1 — Overdue</span></div>
+    <div style="background:var(--red-bg);border-radius:var(--r2);padding:12px;border:1px solid var(--red-bd);margin-bottom:12px">
+      <div style="font-size:13px;line-height:1.6;color:var(--red)">The fire extinguisher at Level 3 Block A has its access blocked by stacked boxes. This is a critical safety hazard. Clear access immediately.</div>
+    </div>
+    <div style="font-size:13px;font-weight:500;margin-bottom:6px">Instructions from Sara Al Hashemi (your supervisor)</div>
+    <div style="font-size:13px;color:var(--text);background:var(--bg);padding:10px;border-radius:var(--r2);border:1px solid var(--border)">Clear the path immediately. Apply floor marking tape. Take a before photo first, then an after photo once cleared. Confirm with the area supervisor.</div>
+    <div class="div"></div>
+    <div style="font-size:12px;color:var(--muted)">Linked observation: OBS-001 · Priority: P1 · SLA: 24h · Status: Overdue 2h</div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><span class="card-hd-title">Describe what you did</span></div>
+    <div class="form-full"><label class="fl">What was the fix you performed?</label><textarea class="ftarea" rows="4" placeholder="e.g. Removed 8 boxes blocking the fire extinguisher. Applied yellow floor markings. Area supervisor (Khalid) confirmed on site at 08:30.">Fire extinguisher relocated. Access path cleared and yellow floor markings applied. Area supervisor confirmed fix on-site.</textarea></div>
+    <div class="form-full"><label class="fl">Upload before &amp; after photos (required)</label>
+    <div class="ev-grid" style="grid-template-columns:repeat(3,80px)">
+      <div class="ev-thumb" onclick="toast('Before photo taken — timestamp: 08:15 · Location tagged')"><div class="ev-ic">📷</div>Before</div>
+      <div class="ev-thumb" onclick="toast('After photo taken — timestamp: 08:30 · Location tagged')"><div class="ev-ic">📷</div>After</div>
+      <div class="ev-thumb dashed" onclick="toast('Add another photo')"><div class="ev-ic" style="font-size:16px">+</div>More</div>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:5px">Photos auto-stamped with your name, date, time and location</div></div>
+    <div class="notice n-blue" style="margin-top:4px"><span class="notice-icon">ℹ</span>Once you submit, Sara Al Hashemi will review your work and either approve it or send it back with comments.</div>
+    <div class="action-bar">
+      <button class="btn btn-navy" style="flex:1" onclick="go('s-home');toast('Submitted to Sara Al Hashemi for approval.')">Submit my fix for review</button>
+      <button class="btn btn-outline" onclick="go('s-home')">Save &amp; do later</button>
+    </div>
+  </div>
+</div>`;};
+
+// ─────────────────────────────────────────────
+// ENGINE
+// ─────────────────────────────────────────────
+function buildSidebar(role){
+  var r=roles[role];var html='';
+  r.nav.forEach(function(sec){
+    html+='<div class="sidebar-label">'+sec.label+'</div>';
+    sec.items.forEach(function(item){
+      html+='<div class="nav-item" id="nav-'+item.id+'" onclick="go(\''+item.id+'\')"><span class="nav-ic">'+item.icon+'</span>'+item.text+(item.badge?'<span class="nav-badge">'+item.badge+'</span>':'')+'</div>';
+    });
+  });
+  document.getElementById('sidebar-content').innerHTML=html;
+}
+
+function go(id){
+  // update nav
+  document.querySelectorAll('.nav-item').forEach(function(el){el.classList.remove('on')});
+  var nav=document.getElementById('nav-'+id);
+  if(nav) nav.classList.add('on');
+  // render screen
+  var fn=screens[id];
+  if(fn){
+    document.getElementById('main-content').innerHTML='<div class="screen on" id="screen-'+id+'">'+fn()+'</div>';
+    document.getElementById('main-content').scrollTop=0;
+  }
+  currentScreen=id;
+}
+
+function switchRole(r){
+  currentRole=r;
+  // update role tabs
+  document.querySelectorAll('.role-tab').forEach(function(el){el.classList.remove('on')});
+  document.getElementById('rtab-'+r).classList.add('on');
+  // update topbar
+  var info={owner:['AK','Ahmed Al Kaabi','MS Process Owner'],auditor:['FA','Fatima Al Mansoori','Mystery Shopper'],dhead:['SH','Sara Al Hashemi','Engineering HOD'],dstaff:['MR','Mohammed Al Rashdi','Engineering Staff']};
+  var d=info[r];
+  document.getElementById('t-av').textContent=d[0];
+  document.getElementById('t-name').textContent=d[1];
+  document.getElementById('t-role').textContent=d[2];
+  // build sidebar
+  buildSidebar(r);
+  // go to default screen
+  var defaults={owner:'o-dashboard',auditor:'a-home',dhead:'d-home',dstaff:'s-home'};
+  go(defaults[r]);
+}
+
+function toast(msg){
+  var el=document.getElementById('toast-el');
+  el.textContent=msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){el.classList.remove('on')},3000);
+}
+
+function tabOn(el){
+  el.parentElement.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+}
+
+function lkClick(el,cls){
+  var all=el.parentElement.querySelectorAll('.lk');
+  all.forEach(function(b){b.className='lk';b.onclick=b.onclick});
+  el.classList.add(cls);
+  var v=el.textContent;
+  if(v==='1'||v==='2') toast('Low score — please add a comment and at least one photo.');
+  else if(v==='N/A') toast('Marked as not applicable.');
+  else toast('Score '+v+' recorded.');
+}
+
+function showRFIForm(){
+  var f=document.getElementById('rfi-form');
+  if(f) f.classList.remove('hidden');
+}
+
+function showPreventiveForm(){
+  var f=document.getElementById('preventive-form');
+  if(f) f.classList.remove('hidden');
+  toast('Approved. Now complete the preventive action below.');
+}
+
+function showTagForm(name){
+  var f=document.getElementById('tag-form');
+  var fn=document.getElementById('tag-filename');
+  if(f){f.classList.remove('hidden');if(fn) fn.textContent='Tag: '+name;}
+}
+
+function showObsForm(){
+  var f=document.getElementById('obs-form');
+  if(f) f.classList.remove('hidden');
+}
+
+function goSubmit(){
+  toast('Checking completeness... OBS-004 is missing a photo. Please fix before submitting.');
+}
+
+// ─── INIT ───
+switchRole('owner');
+</script>
+</body>
+</html>
